@@ -29,3 +29,5 @@ fi
 sh "$ROOT/deploy/server/ca.sh" "$OWNER" social
 sh "$ROOT/deploy/server/leaf.sh"
 sh "$ROOT/deploy/server/caddy.sh"
+# Phones (DoT) get NXDOMAIN for the proxied hosts; follows new hosts.
+sh "$ROOT/deploy/server/dot-conf.sh"
