@@ -23,7 +23,9 @@ newServer({address='127.0.0.1:53', name='dnsmasq', healthCheckMode='up'})
 setACL({'0.0.0.0/0', '::/0'})
 setSecurityPollSuffix('')
 -- Proxied hosts (and their subdomains) do not exist for phones.
-addAction(SuffixMatchNodeRule(newSuffixMatchNode():add({$HOSTS})), RCodeAction(DNSRCode.NXDOMAIN))
+proxied = newSuffixMatchNode()
+proxied:add({$HOSTS})
+addAction(SuffixMatchNodeRule(proxied), RCodeAction(DNSRCode.NXDOMAIN))
 -- Phones keep the connection open between queries.
 setTCPRecvTimeout(10)
 -- dnsmasq forks one child per TCP connection and stops accepting at 20:
