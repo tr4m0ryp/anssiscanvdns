@@ -93,6 +93,13 @@
       "status": 404
     },
     {
+      "action": "drop",
+      "host": "canvas.uva.nl",
+      "path": "^/api/v1/users/[^/]+/history",
+      "match": "^(?![\\s\\S]*(?:\"visited_url\":\\s*\"https://canvas\\.uva\\.nl/courses/\\d+(?:/(?:modules|assignments(?:/syllabus|/\\d+)?|pages(?:/[^\"/?#]+)?|files(?:/\\d+)?|discussion_topics/(?:1177553|1173491|1188382)))?/?(?:[?#][^\"]*)?\"|(?i:\"asset_name\":\\s*\"WDD-1 RAT[^\"]*cohort\\s*2)))[\\s\\S]*\"visited_url\"",
+      "note": "History side panel: only course home, modules, assignments, pages, files and the allowed announcements"
+    },
+    {
       "note": "Hidden courses: dropped from every API list (dashboard, planner, calendar, inbox, GraphQL)",
       "action": "drop",
       "host": "canvas.uva.nl",
