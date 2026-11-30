@@ -132,7 +132,7 @@
       "action": "drop",
       "host": "canvas.uva.nl",
       "path": "^/api/",
-      "match": "^(?![\\s\\S]*(?:(?i:\"title\":\\s*\"WDD-1 RAT[^\"]*cohort\\s*2)|(?:discussion_topics/|\"(?:plannable_)?id\":\\s*\"?|\"_id\":\\s*\")(?:1177553|1173491|1188382)\\b))[\\s\\S]*?(?:\"plannable_type\":\\s*\"announcement\"|\"is_announcement\":\\s*true|\"isAnnouncement\":\\s*true|\"type\":\\s*\"Announcement\")"
+      "match": "^(?![\\s\\S]*(?:(?i:\"(?:title|asset_name)\":\\s*\"WDD-1 RAT[^\"]*cohort\\s*2)|(?:discussion_topics/|\"(?:plannable_)?id\":\\s*\"?|\"_id\":\\s*\")(?:1177553|1173491|1188382)\\b))[\\s\\S]*?(?:\"plannable_type\":\\s*\"announcement\"|\"is_announcement\":\\s*true|\"isAnnouncement\":\\s*true|\"type\":\\s*\"Announcement\"|\"asset_icon\":\\s*\"icon-announcement\"|\"asset_readable_category\":\\s*\"Announcement\")"
     },
     {
       "note": "github.com/tr4m0ryp profile page blocked (self). Only the exact profile path, not /tr4m0ryp/<repo>, so repos and the sync keep working.",
