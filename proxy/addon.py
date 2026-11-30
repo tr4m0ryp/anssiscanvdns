@@ -134,6 +134,13 @@ class Anssis:
         req, resp = flow.request, flow.response
         who = flow.metadata.get("anssis_who", {})
         ctype = resp.headers.get("content-type", "").lower()
+        # TEMP debug: keep the raw History answer to see why the panel is empty.
+        if "/history" in req.path and req.host == "canvas.uva.nl":
+            import os, time
+            d = os.path.expanduser("~/.local/state/anssiscanvdns/debug")
+            os.makedirs(d, exist_ok=True)
+            with open(f"{d}/history-{int(time.time()*1000)}.txt", "wb") as f:
+                f.write(f"{req.method} {req.path} {resp.status_code} {ctype}\n".encode() + (resp.get_content() or b""))
 
         # Baseline: first good answer is stored; later ones lose new items.
         bk = flow.metadata.get("anssis_baseline")
