@@ -37,6 +37,9 @@ CanvasHide.courses = [
     // Fixed unread count drawn on its dashboard Announcements icon.
     annBadge: 3,
     nameRe: /waarnemen,?\s*denken,?\s*doen\s*-\s*1/i,
+    // Assignments taken down everywhere (Deeltoets: Cijfer, Deeltoets: Score):
+    // rows and links hidden here, pages and API data removed in rules/http.json.
+    takenDown: ["672549", "672554"],
     marks: {
       // Marks in these assignment groups (e-learnings) always show.
       groupIds: ["202037"],

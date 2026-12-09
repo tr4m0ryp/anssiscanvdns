@@ -26,7 +26,23 @@ CanvasHide.globalCss = function (courses) {
     const href = CanvasHide.courseHref(c);
     return CanvasHide.hideRules(s.discCard + href, `${s.discTodo}:has(a${href})`);
   });
-  return [ann, ...disc].join("\n");
+  return [ann, ...disc, CanvasHide.takenDownCss(courses)].join("\n");
+};
+
+// Assignments taken down: their grades rows (and the score details row
+// under each), and every list row or link pointing at them.
+CanvasHide.takenDownCss = function (courses) {
+  const ids = courses.flatMap((c) => c.takenDown || []);
+  const link = (id) =>
+    `:is(a[href$='/assignments/${id}'], a[href*='/assignments/${id}/'], a[href*='/assignments/${id}?'], a[href*='/assignments/${id}#'])`;
+  return CanvasHide.hideRules(
+    ...ids.flatMap((id) => [
+      `#submission_${id}`,
+      `tr[id^='final_grade_info_${id}'], tr[id^='grade_info_${id}'], tr[id^='comments_thread_${id}']`,
+      `:is(tr, li, .ig-row, .context_module_item, .PlannerItem-styles__root, .fOyUs_bGBk):has(${link(id)})`,
+      link(id),
+    ])
+  );
 };
 
 // Course pages: the Announcements tab and home block, hidden unless the course
