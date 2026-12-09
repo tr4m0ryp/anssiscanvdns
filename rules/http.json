@@ -58,6 +58,20 @@
       "referer": "^https://student\\.uva\\.nl/studieresultaten(/|\\?|#|$)"
     },
     {
+      "note": "WDD-1 Deeltoets Cijfer + Score taken down: their pages bounce to the course home",
+      "action": "redirect",
+      "host": "canvas.uva.nl",
+      "path": "^/courses/59300/assignments/(672549|672554)(/|$|\\?|#)",
+      "to": "/courses/59300"
+    },
+    {
+      "note": "WDD-1 Deeltoets Cijfer + Score taken down: dropped from every API list (grades, assignments, submissions, planner, GraphQL)",
+      "action": "drop",
+      "host": "canvas.uva.nl",
+      "path": "^/api/",
+      "match": "^\\{[^{\\[]*?\"(?:id|_id|assignment_id|assignmentId|plannable_id)\":\\s*\"?(?:672549|672554)\\b"
+    },
+    {
       "note": "VenV-1 grades frozen: the page and every request it makes are answered from the first snapshot, never refreshed",
       "action": "freeze",
       "host": "canvas.uva.nl",
