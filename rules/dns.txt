@@ -17,3 +17,12 @@ block x.com
 
 # ANS reopened (2026-11-23 23:00): proxied via rules/http.json, where every
 # results URL is blocked except two.
+
+# Canvas API side doors (2026-12-10): the UvA tenant also answers on these
+# Instructure names, which bypass the canvas.uva.nl proxy and its drop rules
+# for any token-based API client. Beta/test hold periodic copies of prod.
+# claude-ws itself resolves via systemd-resolved, so it is not affected.
+block uvadlo.instructure.com
+block uvadlo-vanity.instructure.com
+block uvadlo.beta.instructure.com
+block uvadlo.test.instructure.com
