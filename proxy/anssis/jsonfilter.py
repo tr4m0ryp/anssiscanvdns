@@ -49,12 +49,14 @@ def _walk(node, pattern: re.Pattern, within: tuple = (), active: bool = True) ->
                     del node[k]
                     dropped += 1
                     continue
-                if isinstance(v, dict) and _hit(pattern, v):
-                    node[k] = None
-                    dropped += 1
-                    continue
-            node[k], n = _walk(v, pattern, within, not within or k in within)
+            v, n = _walk(v, pattern, within, not within or k in within)
             dropped += n
+            # Null an object only once its own fields still match after the
+            # walk, so the innermost object about the item goes, not its parent.
+            if active and not within and isinstance(v, dict) and _hit(pattern, v):
+                v = None
+                dropped += 1
+            node[k] = v
         return node, dropped
     return node, 0
 
