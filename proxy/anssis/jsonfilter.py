@@ -13,30 +13,37 @@ import re
 PREFIX = "while(1);"
 
 
-def _walk(node, pattern: re.Pattern, within: tuple = (), active: bool = True) -> tuple[object, int]:
-    """Drop matching elements of lists. With `within`, only lists held under
-    one of those keys drop elements (`active`); other lists are only searched."""
-    if isinstance(node, list) and not active:
-        out, dropped = [], 0
-        for item in node:
-            item, n = _walk(item, pattern, within, False)
-            out.append(item)
-            dropped += n
-        return out, dropped
+def _hit(pattern: re.Pattern, node) -> bool:
+    return pattern.search(json.dumps(node, ensure_ascii=False)) is not None
+
+
+def _walk(node, pattern: re.Pattern) -> tuple[object, int]:
     if isinstance(node, list):
         kept, dropped = [], 0
         for item in node:
-            if isinstance(item, (dict, list)) and pattern.search(json.dumps(item, ensure_ascii=False)):
+            if isinstance(item, (dict, list)) and _hit(pattern, item):
                 dropped += 1
                 continue
-            item, n = _walk(item, pattern, within, not within)
+            item, n = _walk(item, pattern)
             kept.append(item)
             dropped += n
         return kept, dropped
     if isinstance(node, dict):
         dropped = 0
-        for k, v in node.items():
-            node[k], n = _walk(v, pattern, within, not within or k in within)
+        for k in list(node):
+            # A key naming the item ("course_59995" in /users/self/colors)
+            # removes the entry; an embedded object about it becomes null
+            # (GraphQL legacyNode/node lookups, nested "course" objects).
+            if pattern.search(json.dumps(k, ensure_ascii=False)):
+                del node[k]
+                dropped += 1
+                continue
+            v = node[k]
+            if isinstance(v, dict) and _hit(pattern, v):
+                node[k] = None
+                dropped += 1
+                continue
+            node[k], n = _walk(v, pattern)
             dropped += n
         return node, dropped
     return node, 0
@@ -53,3 +60,8 @@ def drop(text: str, pattern: re.Pattern, within: tuple = ()) -> tuple[str, int]:
     if not n:
         return text, 0
     return prefix + json.dumps(data, ensure_ascii=False, separators=(",", ":")), n
+
+
+def leaks(text: str, pattern: re.Pattern) -> bool:
+    """True if the (already filtered) body still mentions a matching item."""
+    return pattern.search(text) is not None

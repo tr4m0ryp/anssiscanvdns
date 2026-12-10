@@ -125,6 +125,11 @@ class Anssis:
         # UDP; dropping them keeps every connection on this TCP path.
         if flow.response is not None:
             flow.response.headers.pop("alt-svc", None)
+            # stream_large_bodies would pass a big JSON body through unread,
+            # skipping the drop rules: an API client asking per_page=100 or a
+            # wide GraphQL query must not be able to slip past the filter.
+            if flow.response.stream and "json" in flow.response.headers.get("content-type", "").lower():
+                flow.response.stream = False
 
     def response(self, flow: http.HTTPFlow) -> None:
         site = flow.metadata.get("anssis_site")
