@@ -38,9 +38,10 @@ setMaxCachedTCPConnectionsPerDownstream(2)
 setTCPDownstreamMaxIdleTime(60)
 CONF
 install -d -m 750 -o _dnsdist -g adm /var/log/dnsdist
-install -m 640 -o _dnsdist -g adm /dev/null /var/log/dnsdist/queries.log.new 2>/dev/null || true
-[ -f /var/log/dnsdist/queries.log ] && chown _dnsdist:adm /var/log/dnsdist/queries.log || mv /var/log/dnsdist/queries.log.new /var/log/dnsdist/queries.log
-rm -f /var/log/dnsdist/queries.log.new
+# The config check below runs as root and would create the log root-owned.
+touch /var/log/dnsdist/queries.log
+chown _dnsdist:adm /var/log/dnsdist/queries.log
+chmod 640 /var/log/dnsdist/queries.log
 cat > /etc/logrotate.d/anssis-dnsdist <<'ROT'
 /var/log/dnsdist/queries.log {
   daily
