@@ -175,6 +175,12 @@ class Anssis:
             for rule in rs.matching("drop", req.host, req.method, req.path):
                 text = resp.get_text(strict=False)
                 new, n = drop_json(text or "", rule.drop, rule.within)
+                if not rule.within and leaks(new, rule.drop):
+                    # The response is itself about a hidden item (a single
+                    # object such as /api/v1/sections/<id>): refuse it whole.
+                    flow.response = http.Response.make(404, b"", {"Cache-Control": "no-store"})
+                    record("block", req.host, req.path, f"{rule.note} (whole response)", **who)
+                    return
                 if n:
                     resp.set_text(new)
                     record("drop", req.host, req.path, f"{rule.note} ({n} items)", **who)
