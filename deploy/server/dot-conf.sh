@@ -22,9 +22,6 @@ newServer({address='127.0.0.1:53', name='dnsmasq', healthCheckMode='up'})
 -- Any client may ask: TLS over TCP cannot be spoofed into an amplifier.
 setACL({'0.0.0.0/0', '::/0'})
 setSecurityPollSuffix('')
--- Activity log: one line per phone query (time, client, name), so the
--- admin can see when the phone was active. Rotated by logrotate.
-addAction(AllRule(), LogAction('/var/log/dnsdist/queries.log', false, true, false, false, true))
 -- Proxied hosts (and their subdomains) do not exist for phones.
 proxied = newSuffixMatchNode()
 proxied:add({$HOSTS})
