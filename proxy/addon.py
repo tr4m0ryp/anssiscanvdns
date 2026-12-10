@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from urllib.parse import unquote_plus, urlsplit  # noqa: E402
 
-from anssis import Rules, baseline, device_label, drop_json, freeze, host_matches, inject, record  # noqa: E402
+from anssis import Rules, baseline, device_label, drop_json, freeze, host_matches, inject, leaks, record  # noqa: E402
 
 TYPES = {"html": "text/html", "json": "json", "js": "javascript", "css": "text/css", "text": "text/"}
 
