@@ -22,6 +22,9 @@ newServer({address='127.0.0.1:53', name='dnsmasq', healthCheckMode='up'})
 -- Any client may ask: TLS over TCP cannot be spoofed into an amplifier.
 setACL({'0.0.0.0/0', '::/0'})
 setSecurityPollSuffix('')
+-- Activity log: one line per phone query (time, client, name), so the
+-- admin can see when the phone was active. Rotated by logrotate.
+addAction(AllRule(), LogAction('/var/log/dnsdist/queries.log', false, true, false, false, true))
 -- Proxied hosts (and their subdomains) do not exist for phones.
 proxied = newSuffixMatchNode()
 proxied:add({$HOSTS})
@@ -35,6 +38,9 @@ setMaxCachedTCPConnectionsPerDownstream(2)
 setTCPDownstreamMaxIdleTime(60)
 CONF
 install -d -m 750 -o _dnsdist -g adm /var/log/dnsdist
+install -m 640 -o _dnsdist -g adm /dev/null /var/log/dnsdist/queries.log.new 2>/dev/null || true
+[ -f /var/log/dnsdist/queries.log ] && chown _dnsdist:adm /var/log/dnsdist/queries.log || mv /var/log/dnsdist/queries.log.new /var/log/dnsdist/queries.log
+rm -f /var/log/dnsdist/queries.log.new
 cat > /etc/logrotate.d/anssis-dnsdist <<'ROT'
 /var/log/dnsdist/queries.log {
   daily
