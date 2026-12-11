@@ -16,6 +16,8 @@ import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+import querylog
+
 CT = "application/dns-message"
 MAX_QUERY = 4096
 TIMEOUT = 4.0
@@ -85,6 +87,8 @@ class Handler(BaseHTTPRequestHandler):
     def _answer(self, query: bytes | None) -> None:
         if not query or len(query) < 12 or len(query) > MAX_QUERY:
             return self.send_error(400, "bad dns query")
+        client = self.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+        querylog.record(client, self.command, self.headers.get("User-Agent", ""), query)
         try:
             answer = resolve(self.upstream, query)
         except OSError:
